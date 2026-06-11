@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meeting Pro v6.1</title>
+
+<style>
+:root{
+--bg:#f1f5f9;
+--card:#ffffff;
+--text:#0f172a;
+--primary:#2563eb;
+--danger:#ef4444;
+--success:#10b981;
+--border:#cbd5e1;
+}
+
+.dark{
+--bg:#0f172a;
+--card:#1e293b;
+--text:#f8fafc;
+--border:#334155;
+}
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:system-ui,sans-serif;
+}
+
+body{
+background:var(--bg);
+color:var(--text);
+padding:10px;
+transition:.3s;
+}
+
+.container{
+max-width:450px;
+margin:auto;
+}
+
+.header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:12px;
+}
+
+.title{
+font-size:24px;
+font-weight:900;
+color:var(--primary);
+}
+
+.mode-btn{
+padding:8px 12px;
+border:none;
+border-radius:10px;
+background:var(--card);
+color:var(--primary);
+font-weight:bold;
+cursor:pointer;
+border:1px solid var(--primary);
+}
+
+.timebox{
+background:var(--primary);
+color:white;
+padding:14px;
+border-radius:16px;
+text-align:center;
+font-weight:bold;
+margin-bottom:12px;
+}
+
+.info-bar{
+display:flex;
+gap:10px;
+margin-bottom:12px;
+}
+
+.info-box{
+flex:1;
+background:var(--card);
+padding:12px;
+border-radius:15px;
+text-align:center;
+border-bottom:4px solid var(--primary);
+}
+
+.info-label{
+font-size:12px;
+color:#64748b;
+font-weight:bold;
+}
+
+.info-val{
+display:block;
+margin-top:5px;
+font-weight:900;
+}
+
+.input{
+width:100%;
+padding:13px;
+border-radius:12px;
+border:1px solid var(--border);
+background:var(--card);
+color:var(--text);
+margin-bottom:10px;
+font-size:15px;
+outline:none;
+}
+
+textarea{
+resize:none;
+}
+
+.btn{
+width:100%;
+padding:14px;
+border:none;
+border-radius:12px;
+font-size:15px;
+font-weight:bold;
+cursor:pointer;
+margin-bottom:10px;
+}
+
+.btn-primary{
+background:var(--primary);
+color:white;
+}
+
+.btn-danger{
+background:var(--danger);
+color:white;
+}
+
+.btn-success{
+background:var(--success);
+color:white;
+}
+
+.card{
+background:var(--card);
+padding:12px;
+border-radius:15px;
+margin-bottom:8px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.counter{
+background:var(--card);
+padding:12px;
+border-radius:15px;
+margin-bottom:10px;
+text-align:center;
+font-weight:bold;
+}
+
+.footer{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
+}
+
+.record-box{
+background:var(--card);
+padding:12px;
+border-radius:15px;
+margin-top:12px;
+}
+
+.record-title{
+font-weight:bold;
+margin-bottom:10px;
+font-size:16px;
+}
+
+audio,video{
+width:100%;
+margin-top:10px;
+border-radius:12px;
+background:black;
+}
+
+.modal{
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,.7);
+justify-content:center;
+align-items:center;
+z-index:999;
+}
+
+.modal-content{
+background:var(--card);
+padding:20px;
+border-radius:18px;
+width:90%;
+max-width:320px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+<div class="title">MEETING PRO</div>
+
+<button id="themeBtn" class="mode-btn">🌙</button>
+</div>
+
+<div id="timebox" class="timebox"></div>
+
+<div class="info-bar">
+
+<div class="info-box" onclick="openLeader()">
+<span class="info-label">Leader</span>
+<span id="leaderName" class="info-val">Leader</span>
+</div>
+
+<div class="info-box" onclick="ownerLock()">
+<span class="info-label">Owner</span>
+<span id="ownerName" class="info-val">SayarSai</span>
+</div>
+
+</div>
+
+<input id="topic" class="input" placeholder="Meeting Topic...">
+
+<input id="search" class="input" placeholder="Search person...">
+
+<div id="counter" class="counter">
+Attendance : 0 / 0
+</div>
+
+<input id="nameIn" class="input" placeholder="Enter name...">
+
+<button onclick="addPerson()" class="btn btn-primary">
++ Add Person
+</button>
+
+<div id="list"></div>
+
+<textarea id="notes" class="input" rows="5" placeholder="Write meeting notes..."></textarea>
+
+<div class="record-box">
+<div class="record-title">🎤 Voice Recorder</div>
+
+<button onclick="startRec()" class="btn btn-primary">
+Start Voice Record
+</button>
+
+<button onclick="stopRec()" class="btn btn-danger">
+Stop Voice Record
+</button>
+
+<audio id="audioPlayback" controls></audio>
+</div>
+
+<div class="record-box">
+<div class="record-title">🎥 Video Recorder</div>
+
+<button onclick="startVideo()" class="btn btn-primary">
+Start Video Record
+</button>
+
+<button onclick="stopVideo()" class="btn btn-danger">
+Stop Video Record
+</button>
+
+<video id="preview" autoplay muted></video>
+
+<video id="videoPlayback" controls></video>
+</div>
+
+<div class="footer">
+<button onclick="exportData()" class="btn btn-success">Export</button>
+<button onclick="clearAll()" class="btn btn-danger">Clear All</button>
+</div>
+
+</div>
+
+<div id="leaderModal" class="modal">
+<div class="modal-content">
+
+<input id="leaderInput" class="input" placeholder="Leader Name">
+<input id="leaderPhone" class="input" placeholder="Leader Phone">
+
+<button onclick="saveLeader()" class="btn btn-primary">Save</button>
+<button onclick="closeLeader()" class="btn btn-danger">Close</button>
+
+</div>
+</div>
+
+<script>
+
+// OWNER FIXED
+const OWNER_NAME = "SayarSai";
+const OWNER_PHONE = "09423852564";
+
+document.getElementById('ownerName').innerText = OWNER_NAME;
+
+// LEADER
+let leader = JSON.parse(localStorage.getItem('leader_data') || '{"name":"Leader","phone":"09..."}');
+
+document.getElementById('leaderName').innerText = leader.name;
+
+// DATA
+let data = JSON.parse(localStorage.getItem('meeting_data') || '[]');
+
+const topic = document.getElementById('topic');
+const notes = document.getElementById('notes');
+
+topic.value = localStorage.getItem('meeting_topic') || '';
+notes.value = localStorage.getItem('meeting_notes') || '';
+
+topic.addEventListener('input',()=>{
+localStorage.setItem('meeting_topic', topic.value);
+});
+
+notes.addEventListener('input',()=>{
+localStorage.setItem('meeting_notes', notes.value);
+});
+
+// CLOCK
+function clock(){
+const opt={
+weekday:'short',
+day:'numeric',
+month:'short',
+hour:'2-digit',
+minute:'2-digit',
+second:'2-digit'
+};
+
+document.getElementById('timebox').innerText =
+new Date().toLocaleString('en-US',opt);
+}
+
+setInterval(clock,1000);
+clock();
+
+// RENDER
+function render(){
+const list = document.getElementById('list');
+list.innerHTML='';
+
+const search = document.getElementById('search').value.toLowerCase();
+
+let attended = 0;
+
+data.forEach((p,i)=>{
+
+if(!p.n.toLowerCase().includes(search)) return;
+
+if(p.c) attended++;
+
+const div=document.createElement('div');
+div.className='card';
+
+div.innerHTML=`
+<span>${p.n}</span>
+<div>
+<button onclick="del(${i})"
+style="background:none;border:none;color:red;font-size:18px;margin-right:10px;cursor:pointer;">✕</button>
+
+<input type="checkbox"
+${p.c?'checked':''}
+onchange="tog(${i})"
+style="width:22px;height:22px">
+</div>
+`;
+
+list.appendChild(div);
+});
+
+document.getElementById('counter').innerText =
+'Attendance : '+attended+' / '+data.length;
+
+localStorage.setItem('meeting_data', JSON.stringify(data));
+}
+
+// ADD PERSON
+function addPerson(){
+const n = document.getElementById('nameIn').value.trim();
+
+if(!n) return;
+
+data.push({
+n:n,
+c:false
+});
+
+document.getElementById('nameIn').value='';
+
+render();
+}
+
+function tog(i){
+data[i].c=!data[i].c;
+render();
+}
+
+function del(i){
+if(confirm('Delete?')){
+data.splice(i,1);
+render();
+}
+}
+
+function clearAll(){
+if(confirm('Clear all data?')){
+data=[];
+render();
+}
+}
+
+document.getElementById('search').addEventListener('input',render);
+
+// EXPORT
+function exportData(){
+
+let txt = `MEETING REPORT
+
+Topic:
+${topic.value}
+
+Leader:
+${leader.name}
+(${leader.phone})
+
+Owner:
+${OWNER_NAME}
+(${OWNER_PHONE})
+
+Notes:
+${notes.value}
+
+====================\n`;
+
+data.forEach((p,i)=>{
+txt += `${i+1}. ${p.c?'[✔]':'[ ]'} ${p.n}\n`;
+});
+
+const blob = new Blob([txt],{type:'text/plain'});
+const a = document.createElement('a');
+
+a.href = URL.createObjectURL(blob);
+a.download = 'Meeting_Report.txt';
+a.click();
+}
+
+// THEME
+
+document.getElementById('themeBtn').onclick=()=>{
+document.body.classList.toggle('dark');
+
+document.getElementById('themeBtn').innerText=
+document.body.classList.contains('dark') ? '☀️':'🌙';
+};
+
+// OWNER LOCK
+function ownerLock(){
+alert('❌ Owner info cannot be edited');
+}
+
+// LEADER MODAL
+function openLeader(){
+document.getElementById('leaderModal').style.display='flex';
+
+document.getElementById('leaderInput').value = leader.name;
+document.getElementById('leaderPhone').value = leader.phone;
+}
+
+function closeLeader(){
+document.getElementById('leaderModal').style.display='none';
+}
+
+function saveLeader(){
+leader.name = document.getElementById('leaderInput').value;
+leader.phone = document.getElementById('leaderPhone').value;
+
+localStorage.setItem('leader_data', JSON.stringify(leader));
+
+document.getElementById('leaderName').innerText = leader.name;
+
+closeLeader();
+}
+
+// VOICE RECORD
+let recorder;
+let audioChunks=[];
+
+async function startRec(){
+try{
+const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+
+recorder = new MediaRecorder(stream);
+
+audioChunks=[];
+
+recorder.ondataavailable=e=>{
+audioChunks.push(e.data);
+};
+
+recorder.onstop=()=>{
+const blob = new Blob(audioChunks,{type:'audio/webm'});
+const url = URL.createObjectURL(blob);
+
+document.getElementById('audioPlayback').src = url;
+};
+
+recorder.start();
+alert('Voice Recording Started');
+
+}catch(err){
+alert('Microphone permission denied');
+}
+}
+
+function stopRec(){
+if(recorder){
+recorder.stop();
+alert('Voice Recording Saved');
+}
+}
+
+// VIDEO RECORD
+let mediaRecorder;
+let videoChunks=[];
+let videoStream;
+
+async function startVideo(){
+try{
+videoStream = await navigator.mediaDevices.getUserMedia({
+video:true,
+audio:true
+});
+
+document.getElementById('preview').srcObject = videoStream;
+
+mediaRecorder = new MediaRecorder(videoStream);
+
+videoChunks=[];
+
+mediaRecorder.ondataavailable=e=>{
+videoChunks.push(e.data);
+};
+
+mediaRecorder.onstop=()=>{
+const blob = new Blob(videoChunks,{type:'video/webm'});
+const url = URL.createObjectURL(blob);
+
+document.getElementById('videoPlayback').src = url;
+};
+
+mediaRecorder.start();
+alert('Video Recording Started');
+
+}catch(err){
+alert('Camera permission denied');
+}
+}
+
+function stopVideo(){
+if(mediaRecorder){
+mediaRecorder.stop();
+videoStream.getTracks().forEach(track=>track.stop());
+alert('Video Recording Saved');
+}
+}
+
+render();
+
+</script>
+
+</body>
+</html>
